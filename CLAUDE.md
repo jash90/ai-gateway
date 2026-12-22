@@ -471,6 +471,27 @@ warnings are a UX layer.
 
 ---
 
+## 14. Performance
+
+- **Bundle size budgets:** document per-app. Break on regression.
+- **Database indexes:** index fields used in `WHERE`, `ORDER BY`, FK joins.
+- **Pagination:** cursor-based for large lists. `limit + offset` only for
+  small bounded sets.
+- **N+1 queries:** use Prisma `include` / `select` with relations. Monitor
+  query count in dev logs.
+- **Image optimization:** `<Image>` (Next.js/Expo) with explicit dimensions.
+
+---
+
+## 15. Accessibility
+
+- **Labels on all form fields.** `<label htmlFor>` or `aria-label`.
+- **Keyboard navigation:** focus trap in modals, Escape closes.
+- **Color contrast:** WCAG AA minimum (4.5:1 for text).
+- **Screen readers:** semantic HTML (`<nav>`, `<main>`, `<article>`).
+
+---
+
 ## 17. When This Doc is Wrong
 
 If you find a convention that contradicts the actual codebase, do **one** of:
@@ -483,8 +504,9 @@ If you find a convention that contradicts the actual codebase, do **one** of:
 **Never silently follow the doc if the codebase shows the opposite pattern
 at scale.** The codebase is the ground truth; the doc is the intent.
 
-## Rules kept from trimmed sections
+## Additional rules
 
+- **Formatting in `apps/dashboard`:** single quotes, no semicolons. Only `backend/` has a Prettier config.
 - Components accepting `onPress`, `onChange`, etc. MUST call them consistently — don't silently swallow events.
 - **Never scatter manual cache invalidation** next to raw `mutate` calls; wrap it in one shared helper.
 - **Don't test framework code.** Don't test that `useState` works.
