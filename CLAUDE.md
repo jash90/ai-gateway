@@ -1,12 +1,5 @@
 # CLAUDE.md — Universal Project Conventions
 
-> Drop this file into the root of any project. It encodes the conventions that
-> all AI agents (Claude Code, Copilot, Cursor, etc.) must follow when working on
-> the codebase. Pair with `AGENTS.md` (task-oriented procedures). Override any
-> section by placing a project-specific `CLAUDE.md` **above** this one in the
-> file tree or by adding a section marked `## Project-Specific Overrides` at
-> the top.
-
 ---
 
 ## 0. Language & Communication
@@ -55,12 +48,6 @@
 
 ### SOLID Principles
 
-**S — Single Responsibility**
-- Each file has ONE reason to change.
-- Components render UI only — delegate logic to hooks, data to services.
-- Services handle data access only — no navigation, alerts, UI state.
-- Hooks over 150 lines likely do too much — split into focused hooks.
-
 **O — Open/Closed**
 - Shared components (`shared/ui/*`, `shared/hooks/*`) are extended via
   composition/wrappers, never modified for a single feature.
@@ -69,12 +56,6 @@
 - Use CVA variants + `className` overrides to extend UI primitives.
 - CRUD factories are extension points — spread + add methods, never
   override base methods.
-
-**L — Liskov Substitution**
-- All implementations of an interface honor the same contract.
-- Hooks composing a base hook MUST return its full interface.
-- Components accepting `onPress`, `onChange`, etc. MUST call them
-  consistently — don't silently swallow events.
 
 **I — Interface Segregation**
 - Keep props interfaces focused — 10+ properties = split the component.
@@ -96,34 +77,6 @@
 
 ### Feature-First Folder Structure
 
-```
-apps/<app>/
-├── src/
-│   ├── app/                    # Thin routing shell (Next.js, Expo Router, TanStack Router)
-│   ├── features/               # Domain code — one folder per business domain
-│   │   └── <feature-name>/
-│   │       ├── index.ts        # PUBLIC API — barrel export; only imports go here
-│   │       ├── components/     # Feature-local UI
-│   │       ├── hooks/          # Feature-local hooks
-│   │       ├── screens/        # (mobile) smart/container components
-│   │       ├── services/       # Data-access layer
-│   │       ├── schemas/        # Feature-local Zod/validation
-│   │       ├── utils/          # Feature-local helpers
-│   │       └── constants.ts    # Feature constants (labels, enums)
-│   └── shared/                 # Cross-cutting code
-│       ├── ui/                 # Atomic design primitives (Button, Card, Input)
-│       ├── components/         # Composite shared widgets
-│       ├── hooks/              # Cross-cutting hooks
-│       ├── services/           # Cross-cutting services (auth, api client)
-│       ├── stores/             # Global state (Zustand, Redux)
-│       ├── utils/              # Pure helpers
-│       ├── lib/                # Third-party adapters
-│       ├── config/             # Feature flags, runtime config
-│       └── types/              # Cross-cutting TypeScript types
-├── public/                     # Static assets (web)
-└── assets/                     # Bundled assets (mobile)
-```
-
 **Golden rules:**
 - **ONE component per file.** Never put multiple components in one file.
 - **Files under 500 lines.** Prefer under 300.
@@ -140,16 +93,6 @@ apps/<app>/
   - `/examples` example code
 
 ### Clean Architecture Layers
-
-```
-UI layer (screens, pages, components)
-    ↓ uses
-Hook layer (useX — business logic, orchestration)
-    ↓ calls
-Service layer (platform-agnostic data access)
-    ↓ calls
-API client / Database
-```
 
 UI never calls services directly. Services never import React or hooks.
 
@@ -170,13 +113,9 @@ UI never calls services directly. Services never import React or hooks.
 
 ### Naming
 
-- `PascalCase`: types, interfaces, components, classes, enum values.
-- `camelCase`: variables, functions, hooks (prefixed `use`), methods.
-- `SCREAMING_SNAKE_CASE`: module-level constants that are truly static.
 - `kebab-case`: file names for non-component files (`user-store.ts`).
 - `PascalCase.tsx`: component file names.
 - `_prefix`: intentionally unused params (`_unused`).
-- Booleans: `is`, `has`, `can`, `should` prefix (`isLoading`, `hasAccess`).
 
 ### Imports
 
@@ -190,13 +129,6 @@ UI never calls services directly. Services never import React or hooks.
   5. Relative imports
 - **No circular imports.** Enforce with `madge --circular src/`.
 - **Delete unused imports.** Don't leave them for "maybe later".
-
-### Formatting
-
-- **Prettier + ESLint.** Single source of truth: config file in repo root.
-- **Single quotes, 2-space indent, trailing commas, no semicolons** — unless
-  project enforces otherwise.
-- **Line length ≤ 100 chars** (120 acceptable for long strings).
 
 ### Comments
 
@@ -215,18 +147,6 @@ UI never calls services directly. Services never import React or hooks.
 > Pick ONE library per category. Use these defaults unless project has a
 > documented reason to differ.
 
-### Core
-
-| Need | Library |
-|------|---------|
-| Runtime (mobile) | Expo SDK (latest LTS) |
-| Runtime (web SPA) | Vite + React |
-| Runtime (web SSR) | TanStack Start + Nitro, or Next.js App Router |
-| Runtime (backend) | NestJS 11 (Node) / Fastify (lightweight) |
-| Package manager | `bun` (monorepo) / `pnpm` (standalone) |
-| Monorepo | Nx (task orchestration) + workspace protocol |
-| TypeScript | Latest stable (5.x) |
-
 ### Data & State
 
 | Need | Library |
@@ -239,42 +159,6 @@ UI never calls services directly. Services never import React or hooks.
 | Date | **date-fns** (tree-shakeable) — NOT moment |
 | Math / decimals | Native + `toFixed` for display. Use Decimal.js only for money |
 
-### Database & ORM
-
-| Need | Library |
-|------|---------|
-| RDBMS | PostgreSQL |
-| ORM | **Prisma** |
-| Cache | Redis |
-| Storage | S3 (or MinIO locally) |
-| Queue | BullMQ (Redis-backed) |
-
-### UI
-
-| Need | Library (web) | Library (mobile) |
-|------|--------------|------------------|
-| Styling | **Tailwind v4** + Shadcn primitives | **Uniwind** (Tailwind for RN) |
-| Icons | **lucide-react** | `@expo/vector-icons` (Ionicons) |
-| Charts | **Recharts** | Victory Native |
-| Tables | **TanStack Table** | FlatList + custom |
-| Animation | CSS / Framer Motion | Reanimated 3 |
-| Toast | Shadcn `sonner` | Custom |
-| Modal | Shadcn `Dialog` | React Native Modal |
-
-### Mobile-specific
-
-| Need | Library |
-|------|---------|
-| Navigation | **Expo Router v6** (file-based) |
-| Storage (secrets) | `expo-secure-store` (native) / `localStorage` (web) |
-| Storage (fast) | `react-native-mmkv` (if available) |
-| Localization | `expo-localization` |
-| Haptics | `expo-haptics` |
-| Push | `expo-notifications` |
-| Keyboard handling | **`react-native-keyboard-controller`** (see § 7a) |
-| Analytics | **PostHog** (`posthog-react-native`) |
-| Error monitoring | **Sentry** (`@sentry/react-native`) |
-
 ### Backend-specific
 
 | Need | Library |
@@ -286,30 +170,9 @@ UI never calls services directly. Services never import React or hooks.
 | Payments | Stripe (international) + Przelewy24 (PL) |
 | Email | Resend |
 
-### Code Quality
-
-| Need | Library |
-|------|---------|
-| Linter | ESLint (flat config) |
-| Formatter | Prettier |
-| Pre-commit | Husky + lint-staged |
-| Commit format | Conventional Commits (`feat:`, `fix:`, `chore:`) |
-| Testing | **Vitest** (new projects) / Jest (legacy) |
-| E2E web | Playwright |
-| E2E mobile | Maestro |
-
 ---
 
 ## 5. API Conventions (NestJS / REST)
-
-### Global Guard Chain (in order)
-
-1. **ThrottlerGuard** — 30 req/min per IP by default
-2. **JwtAuthGuard** — all routes protected by default; bypass with `@Public()`
-3. **RolesGuard** — `@Roles(Role.ADMIN, Role.USER)` for role gates
-4. **FeatureFlagGuard** — `@FeatureFlag('featureName')`
-5. **SubscriptionGuard** — enforces subscription; bypass with
-   `@SkipSubscription()`
 
 ### Routing Rules
 
@@ -319,12 +182,6 @@ UI never calls services directly. Services never import React or hooks.
   `GetController`.
 - **Plural resources, nested hierarchy.** `GET /users/:id/posts`, not
   `/user/:id/getPosts`.
-- **HTTP verbs map to actions:**
-  - `GET` — read (idempotent)
-  - `POST` — create
-  - `PATCH` — partial update
-  - `PUT` — full replace (rare, prefer PATCH)
-  - `DELETE` — remove
 
 ### DTO / Validation
 
@@ -361,7 +218,6 @@ throw new NotFoundException('Patient not found');
 
 ### Security Essentials
 
-- **Passwords:** bcrypt, 12+ rounds.
 - **JWT secret:** 32+ chars, refuse to start otherwise.
 - **Refresh tokens:** stored as SHA-256 hash in DB, plaintext sent to client
   via httpOnly cookie only.
@@ -398,14 +254,6 @@ throw new NotFoundException('Patient not found');
 - **Soft delete convention:** `deletedAt DateTime?` + Prisma middleware that
   auto-filters `deletedAt: null`. Transparent to callers.
 
-### Adding a Column — Full Checklist
-
-Touch all four layers or the column silently breaks somewhere:
-1. `prisma/schema.prisma` — declare the column
-2. `prisma migrate dev --name <change>` — create migration (idempotent SQL)
-3. `libs/validation` — add to Create + Update Zod schemas
-4. Frontend API clients — update typed interfaces (Orval / hand-written)
-
 ---
 
 ## 6. Frontend Conventions
@@ -420,64 +268,6 @@ Touch all four layers or the column silently breaks somewhere:
 - **Event handlers in `useCallback`** if passed to memoized children.
 - **Avoid `useEffect` for derived state.** Compute during render.
 - **Do not mount effects that fetch** — use TanStack Query.
-
-### Component Shape
-
-```tsx
-interface ProfileCardProps {
-  userId: string
-  onEdit?: () => void
-}
-
-const ProfileCardInner = ({ userId, onEdit }: ProfileCardProps) => {
-  const { data: user, isLoading } = useUser(userId)
-
-  const handleEdit = useCallback(() => {
-    onEdit?.()
-  }, [onEdit])
-
-  if (isLoading) return <Skeleton />
-  if (!user) return null
-
-  return (
-    <Card onPress={handleEdit}>
-      <Text>{user.name}</Text>
-    </Card>
-  )
-}
-
-export const ProfileCard = React.memo(ProfileCardInner)
-ProfileCard.displayName = 'ProfileCard'
-```
-
-### State
-
-- **Server state → TanStack Query.**
-- **Global client state → Zustand** (one store per domain).
-- **URL state → router's query params** (TanStack Router `validateSearch`,
-  Next.js `useSearchParams`).
-- **Form state → React Hook Form.**
-- **Local UI state → `useState`.**
-
-### TanStack Query
-
-- **Query options shared factory.** `apiQueryOptions('/endpoint')` returns a
-  `queryOptions` object reusable across loaders, prefetching, and hooks.
-- **Mutations via `useApiMutation`** helper that wraps invalidation.
-  Never raw `mutate` with manual invalidation scattered across components.
-- **Config:** `staleTime: 5_000`, `gcTime: 30 * 60_000`,
-  `refetchOnWindowFocus: false` on mobile, `true` on web.
-- **Query keys are arrays:** `['user', userId]`, not strings.
-
-### Routing
-
-- **File-based routing is the default.** Expo Router / TanStack Router /
-  Next.js App Router.
-- **Typed links** — use framework-provided typed `<Link>`:
-  - Good: `<Link to="/users/$id" params={{ id }} />`
-  - Bad: `<Link href={\`/users/${id}\`} />` (no type-safety)
-- **Loader-based data fetching** where framework supports it. Loader
-  hydrates the query cache; component reads via `useQuery`.
 
 ### Component Inventory — Project Components Only
 
@@ -526,112 +316,11 @@ it uses RHF.
 
 ### Schema Pattern
 
-```ts
-// features/auth/schemas/sign-in-form.ts
-import { z } from 'zod';
-
-export const SignInSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
-}).strict();
-
-export type SignInFormInput = z.input<typeof SignInSchema>;
-export type SignInFormOutput = z.output<typeof SignInSchema>;
-```
-
 - **`.strict()`** — unknown fields rejected (paranoid mode).
 - **Error messages in the project's primary locale** (shown in English here for clarity).
 - **Export both `Input` and `Output` types** — `Input` is what the form
   accepts (pre-parse), `Output` is what it emits after Zod coerces
   (e.g., string → number). Forms use `Input`, submit handlers use `Output`.
-
-### Component Pattern
-
-```tsx
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SignInSchema, type SignInFormInput } from '../schemas/sign-in-form';
-
-export function SignInForm() {
-  const { control, handleSubmit, formState: { errors, isSubmitting } } =
-    useForm<SignInFormInput>({
-      resolver: zodResolver(SignInSchema),
-      defaultValues: { email: '', password: '' },
-      mode: 'onBlur',
-    });
-
-  const onSubmit = async (data: SignInFormInput) => {
-    // ... submit logic
-  };
-
-  return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <ControlledInput
-        control={control}
-        name="email"
-        label="Email"
-        error={errors.email?.message}
-      />
-      <ControlledInput
-        control={control}
-        name="password"
-        type="password"
-        label="Password"
-        error={errors.password?.message}
-      />
-      <Button type="submit" disabled={isSubmitting}>Sign in</Button>
-    </form>
-  );
-}
-```
-
-### Controlled Inputs (recommended)
-
-Create a `ControlledInput` wrapper in `@shared/ui/` that uses RHF's
-`Controller` under the hood — keeps form components terse, consistent
-error rendering.
-
-```tsx
-// shared/ui/ControlledInput.tsx
-import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
-import { Input } from './Input';
-
-interface ControlledInputProps<T extends FieldValues> {
-  control: Control<T>;
-  name: Path<T>;
-  label?: string;
-  error?: string;
-  type?: string;
-  placeholder?: string;
-  disabled?: boolean;
-}
-
-export function ControlledInput<T extends FieldValues>({
-  control,
-  name,
-  error,
-  ...rest
-}: ControlledInputProps<T>) {
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <Input
-          {...rest}
-          value={field.value ?? ''}
-          onChangeText={field.onChange}
-          onBlur={field.onBlur}
-          error={error}
-        />
-      )}
-    />
-  );
-}
-```
-
-Mobile uses the same pattern — Controller wraps any `Input` that has
-`onChangeText` (RN) instead of `onChange` (web).
 
 ### Validation Modes
 
@@ -677,214 +366,7 @@ warnings are a UX layer.
 
 ---
 
-## 7. Mobile Conventions (React Native / Expo)
-
-### Styling — Uniwind ONLY
-
-- **Use `className` props everywhere.** No `StyleSheet.create()`.
-- **Design tokens in `global.css`** (CSS custom properties with `@theme` for
-  light/dark).
-- **`cn()` utility:** `twMerge(clsx(...))`.
-- **CVA for shared components:** export `type VariantProps<typeof cva>`.
-- **Pressed states:** `active:opacity-70` / `active:opacity-85`.
-- **Shadows:** design tokens (`shadow-card`, `shadow-elevated`).
-
-### Allowed `style=` exceptions
-
-Only use `style={{...}}` when `className` can't express it:
-- Dynamic computed values (width percentages, colors with opacity)
-- Reanimated animated styles
-- SVG `stroke` / `fill`
-- Ionicons `color` prop
-- Dynamic library configs (Recharts, etc.)
-
-### Platform Patterns
-
-- **`useFocusEffect`** for native screens that need refetch on focus.
-- **`useEffect`** for web; mobile skips web-focus events.
-- **Dynamic Island blocks taps at `y<59`** on iPhone 16 Pro — buttons below.
-- **Two native `Modal`s with `presentationStyle="pageSheet"` can't stack.**
-  Inner modal must be fullscreen.
-- **SafeAreaProvider not inherited inside `Modal`.** Wrap modal content with
-  its own `<SafeAreaProvider>` or use hardcoded iOS-safe padding.
-- **React Query `refetchOnWindowFocus`** — web-only. Mobile must disable
-  (`Platform.OS === 'web'`).
-
-### Error Handling
-
-- **API errors:** `showApiError(error, { screen, action })` — centralized
-  helper that maps error codes to localized strings + Sentry breadcrumb +
-  captures 5xx/network errors.
-- **Local validation / clinical warnings:** plain `Alert.alert` is fine.
-- **NEVER raw `Alert.alert('Error', error.message)`** — leaks English
-  exception text to the user.
-
-### Component Inventory — Same Rules Apply
-
-Mobile follows the same component-only rule. Every visual element is
-built from `@shared/ui/*` or feature-local components.
-
-- **Never use raw `<View>` + Tailwind classes to build what is clearly a
-  reusable widget** (card, list item, bottom sheet, action row, etc.).
-  Create a shared component instead.
-- **Never import `react-native` primitives directly** when a wrapped
-  shared component already exists (`Button`, `Card`, `Input`, `Badge`,
-  `Avatar`, etc.).
-- **If a mobile-specific component is missing**, create it in
-  `@shared/ui/` following the existing pattern (CVA variants,
-  `className`, consistent props API).
-- **If a component needs a mobile-specific variant** (e.g., touch target
-  sizing, native feedback), add a variant to the existing component —
-  don't duplicate it with a `Mobile` suffix.
-
----
-
-## 7a. Keyboard Handling (Mobile Only)
-
-### Canonical Library — `react-native-keyboard-controller`
-
-Built-in `KeyboardAvoidingView` is legacy — laggy, platform-divergent,
-fights with modals. Use
-[`react-native-keyboard-controller`](https://kirillzyusko.github.io/react-native-keyboard-controller/)
-instead.
-
-Why:
-- Smooth 60 fps animations synced to keyboard movement (native driver).
-- Works consistently on iOS + Android (no `behavior="padding"` vs
-  `"height"` hacks).
-- Integrates cleanly with modals, bottom sheets, scroll views.
-- Declarative API that hooks into RN gesture handler + Reanimated.
-
-### Install
-
-```bash
-bunx expo install react-native-keyboard-controller
-```
-
-Add to `app.json` plugins if needed (check package docs for current SDK).
-
-### Global Provider
-
-Wrap the app once, at the root layout:
-
-```tsx
-// app/_layout.tsx
-import { KeyboardProvider } from 'react-native-keyboard-controller';
-
-export default function RootLayout() {
-  return (
-    <KeyboardProvider>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <SafeAreaProvider>
-          <QueryProvider>
-            <Slot />
-          </QueryProvider>
-        </SafeAreaProvider>
-      </GestureHandlerRootView>
-    </KeyboardProvider>
-  );
-}
-```
-
-### Primary Primitives
-
-| Component / Hook | When to Use |
-|------------------|-------------|
-| `<KeyboardAvoidingView>` | Replace RN's built-in version. Same API, better behavior. |
-| `<KeyboardAwareScrollView>` | Scroll content so focused input is always visible. Default for multi-field forms. |
-| `<KeyboardToolbar>` | Native iOS-style toolbar above keyboard — "Done" / "Previous" / "Next" buttons. |
-| `useKeyboardHandler()` | Custom reactions to keyboard events (animations synced to keyboard). |
-| `useReanimatedKeyboardAnimation()` | Reanimated shared values tracking keyboard height/state. |
-
-### Patterns
-
-**Pattern 1: Form in a modal** — use `KeyboardAwareScrollView`:
-
-```tsx
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-
-<Modal visible={open} presentationStyle="pageSheet">
-  <KeyboardAwareScrollView
-    bottomOffset={20} // extra space between focused input and keyboard
-    className="flex-1"
-  >
-    <ControlledInput control={control} name="email" />
-    <ControlledInput control={control} name="password" />
-    <Button onPress={handleSubmit(onSubmit)}>Save</Button>
-  </KeyboardAwareScrollView>
-</Modal>
-```
-
-**Pattern 2: Single full-screen input** — `KeyboardAvoidingView` is enough:
-
-```tsx
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-
-<KeyboardAvoidingView behavior="padding" className="flex-1">
-  <TextInput ... />
-  <Button ... />
-</KeyboardAvoidingView>
-```
-
-**Pattern 3: Next-field navigation** — add `KeyboardToolbar`:
-
-```tsx
-import { KeyboardToolbar } from 'react-native-keyboard-controller';
-
-// At the root of the form screen, once:
-<KeyboardToolbar />
-
-// Then inputs automatically get "Previous" / "Next" / "Done" buttons.
-// Inputs must have a `returnKeyType="next"` and `onSubmitEditing`
-// chain (RHF's Controller forwards the ref properly).
-```
-
-### Rules
-
-- **NEVER use RN's built-in `KeyboardAvoidingView`** — replace imports
-  at adoption time:
-  ```ts
-  // ❌ Bad
-  import { KeyboardAvoidingView } from 'react-native';
-  // ✅ Good
-  import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-  ```
-- **NEVER manually animate views based on `Keyboard.addListener`** —
-  use `useKeyboardHandler` or `useReanimatedKeyboardAnimation`.
-- **Always dismiss on outer tap** for non-scroll screens — wrap tappable
-  area with `Pressable onPress={Keyboard.dismiss}` or enable
-  `keyboardShouldPersistTaps="handled"` on ScrollView.
-- **Test on physical device** — simulator keyboard can be hidden with
-  Cmd+K, which masks issues. Focus behavior differs.
-
-### When NOT to Use
-
-- **Web builds** — `react-native-keyboard-controller` is native-only.
-  Use pure CSS / `overflow-auto` on web equivalents.
-- **Simple single-input modals that auto-close** — native keyboard
-  handles them without library support.
-
----
-
 ## 8. Backend/Frontend Sync
-
-### Shared Libraries in Monorepo
-
-```
-libs/shared/
-├── types/           # @<project>/types — TypeScript definitions
-├── validation/      # @<project>/validation — Zod schemas
-├── utils/           # @<project>/utils — pure helpers (clinical constants, etc.)
-└── api-client/      # @<project>/api-client — shared fetch wrapper (auth adapter pattern)
-```
-
-- **Types travel across boundaries.** `UserWithProfile` defined once in
-  `types`, consumed by API, admin, mobile.
-- **Validation schemas are the contract.** Both API (for request parsing)
-  and frontend (for form validation) import the same Zod schema.
-- **API client:** shared factory `createApiClient(authAdapter, { baseUrl })`
-  — mobile passes `mobileAuthAdapter` (SecureStore), admin passes
-  `adminAuthAdapter` (cookies).
 
 ### Code Generation
 
@@ -904,36 +386,6 @@ libs/shared/
 - **Backend error messages** include a `code` for frontend to map to
   localized strings. Message field is a fallback in the primary locale.
 
-### i18n Setup
-
-```ts
-// shared/i18n/setup.ts
-import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
-import pl from './locales/pl.json';
-import en from './locales/en.json';
-
-const deviceLang = getLocales()[0]?.languageCode ?? 'pl';
-const supportedLang = ['pl', 'en'].includes(deviceLang) ? deviceLang : 'pl';
-
-i18n.use(initReactI18next).init({
-  resources: { pl: { translation: pl }, en: { translation: en } },
-  lng: supportedLang,
-  fallbackLng: 'pl',
-  interpolation: { escapeValue: false },
-  compatibilityJSON: 'v4',
-  keySeparator: false, // flat keys: 'subscription.title'
-});
-```
-
-### Key Conventions
-
-- **Flat keys with dot-namespaced convention:** `subscription.choosePlan`,
-  `profile.saveChanges`.
-- **`keySeparator: false`** — keys are literal strings, not nested lookups.
-- **Placeholders with interpolation:** `"trialDays": "{{count}} days remaining"`.
-- **Plurals:** i18next plural suffixes (`_one`, `_other`, `_few` for Polish).
-
 ### Rules — NEVER Do
 
 - **NEVER hardcode English in API error messages.** Frontend fallback surfaces
@@ -943,31 +395,9 @@ i18n.use(initReactI18next).init({
   validation-error label (e.g., `FIELD_LABELS['totalHours'] = 'Total hours'`).
   Missing entries fall back to camelCase splitting — ugly in production.
 
-### Adding a New Translatable String — Checklist
-
-1. Add key to primary locale JSON (`pl.json`).
-2. Add key to all other locale JSONs (`en.json`, etc.) — even as a TODO
-   copy of primary.
-3. Replace hardcoded string in UI with `t('key.name')`.
-4. For API error codes: add a `case` branch in the frontend error mapper.
-
 ---
 
 ## 10. Testing
-
-### Strategy
-
-- **Unit tests for pure logic** (validators, reducers, utility functions).
-- **Integration tests for API endpoints** (Supertest + test DB).
-- **Component tests for complex UI** (React Testing Library).
-- **E2E tests for critical user flows** (Playwright web / Maestro mobile).
-- **Don't test framework code.** Don't test that `useState` works.
-
-### Coverage Targets
-
-- **Line coverage ≥ 80%** on non-UI code (enforced in CI).
-- **UI coverage is not the point** — focus on integration & E2E for flows.
-- **Branch coverage for business-logic modules: 90%.**
 
 ### Test Organization
 
@@ -978,10 +408,6 @@ i18n.use(initReactI18next).init({
 
 ### Conventions
 
-- **Arrange / Act / Assert** structure.
-- **One behavior per test.** Split if "and" appears in the test name.
-- **Factory functions over fixture JSON** for object construction:
-  `const user = makeUser({ email: 'x@y.z' })`.
 - **Integration tests hit a real database**, not mocks. Mock/prod divergence
   masks real bugs.
 
@@ -1012,10 +438,6 @@ i18n.use(initReactI18next).init({
 
 ### Deployment
 
-- **Backend:** Railway / Fly / Render (native GitHub integration,
-  auto-deploy on push).
-- **Web frontend:** Vercel (native integration).
-- **Mobile:** EAS Build → TestFlight / Play Store Internal Track.
 - **No CI build job in GitHub Actions for deploys** if using native Git
   integrations — duplicates work.
 - **CI runs:** lint, type check, tests, audit. Not deployment.
@@ -1049,56 +471,6 @@ i18n.use(initReactI18next).init({
 
 ---
 
-## 13. Monitoring & Observability
-
-- **Error tracking:** Sentry (web + mobile + backend). Tag by release, user,
-  feature flag.
-- **Analytics:** PostHog for product metrics. Feature flags live there.
-- **Structured JSON logs** in production. Include `correlationId`, `userId`,
-  `route`.
-- **Health endpoints:** `GET /health` returns `{ status: 'ok', db: 'ok' }`.
-
----
-
-## 14. Performance
-
-- **Bundle size budgets:** document per-app. Break on regression.
-- **Database indexes:** index fields used in `WHERE`, `ORDER BY`, FK joins.
-- **Pagination:** cursor-based for large lists. `limit + offset` only for
-  small bounded sets.
-- **N+1 queries:** use Prisma `include` / `select` with relations. Monitor
-  query count in dev logs.
-- **Image optimization:** `<Image>` (Next.js/Expo) with explicit dimensions.
-
----
-
-## 15. Accessibility
-
-- **Labels on all form fields.** `<label htmlFor>` or `aria-label`.
-- **Keyboard navigation:** focus trap in modals, Escape closes.
-- **Color contrast:** WCAG AA minimum (4.5:1 for text).
-- **Screen readers:** semantic HTML (`<nav>`, `<main>`, `<article>`).
-  React Native: `accessibilityLabel`, `accessibilityRole`.
-
----
-
-## 16. Project-Specific Overrides
-
-> When adopting this doc into a new project, append a `## Overrides` section
-> below (DO NOT edit the sections above — they are the universal baseline).
-> Example:
-
-```md
-## Overrides
-
-- Package manager: npm (bun not supported by our CI image)
-- UI primary locale: English
-- Mobile styling: StyleSheet (legacy app, not migrated to Uniwind yet)
-- Backend framework: Express (pre-dates NestJS adoption)
-```
-
----
-
 ## 17. When This Doc is Wrong
 
 If you find a convention that contradicts the actual codebase, do **one** of:
@@ -1110,3 +482,9 @@ If you find a convention that contradicts the actual codebase, do **one** of:
 
 **Never silently follow the doc if the codebase shows the opposite pattern
 at scale.** The codebase is the ground truth; the doc is the intent.
+
+## Rules kept from trimmed sections
+
+- Components accepting `onPress`, `onChange`, etc. MUST call them consistently — don't silently swallow events.
+- **Never scatter manual cache invalidation** next to raw `mutate` calls; wrap it in one shared helper.
+- **Don't test framework code.** Don't test that `useState` works.
