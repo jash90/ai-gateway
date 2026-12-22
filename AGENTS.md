@@ -643,8 +643,7 @@ Debug:
 
 ### F.6 "Prisma `db push` Was Used — Now What"
 
-- Compare schema to migrations with `prisma migrate diff` (see
-  CLAUDE.md § 5 Schema Drift Check).
+- Compare schema to migrations with `prisma migrate diff`.
 - Generate a migration from the drift:
   ```bash
   prisma migrate diff \
